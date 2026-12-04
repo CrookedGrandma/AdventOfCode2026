@@ -1,6 +1,12 @@
 export function chunkIntoN<T>(arr: T[], n: number): T[][] {
     const size = Math.ceil(arr.length / n);
-    return Array.from({ length: n }, (_, i) => arr.slice(i * size, i * size + size));
+    return chunkIntoSize(arr, size, n);
+}
+
+export function chunkIntoSize<T>(arr: T[], size: number, count?: number): T[][] {
+    if (!count)
+        count = Math.ceil(arr.length / size);
+    return Array.from({ length: count }, (_, i) => arr.slice(i * size, i * size + size));
 }
 
 export function randomFromArray<T>(arr: T[]): T {

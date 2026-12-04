@@ -11,7 +11,7 @@ const handlerNumber = latestHandlerName.split(".")[0] + (USE_EXAMPLE ? "E" : "")
 
 console.log(`CHALLENGE NUMBER: ${handlerNumber}\n`);
 
-const input = fs.readFileSync(`input/${handlerNumber}.txt`).toString().split("\n");
+const input = fs.readFileSync(`input/${handlerNumber}.txt`).toString().split(/\r?\n/);
 const trimmedInput = input.map(l => l.trim());
 
 console.log("constructing...\n")

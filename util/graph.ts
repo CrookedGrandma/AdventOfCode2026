@@ -1,11 +1,12 @@
 export class Graph<T extends string | number> {
     nodes: Map<T, GNode<T>> = new Map<T, GNode<T>>();
 
-    addNode(id: T) {
+    addNode(id: T): GNode<T> {
         if (this.nodes.has(id))
-            return;
+            return this.nodes.get(id)!;
         const node = new GNode(id);
         this.nodes.set(id, node);
+        return node;
     }
 
     addEdge(from: T, to: T) {
