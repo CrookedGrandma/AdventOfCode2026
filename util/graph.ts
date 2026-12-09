@@ -1,15 +1,30 @@
-export class Graph<T extends string | number> {
-    nodes: Map<T, GNode<T>> = new Map<T, GNode<T>>();
+export class Graph<TItem, TId extends string | number = string> {
+    nodes: Map<TId, GNode<TItem, TId>> = new Map<TId, GNode<TItem, TId>>();
+    getId: (item: TItem) => TId;
 
-    addNode(id: T): GNode<T> {
+    constructor(idGetter?: (item: TItem) => TId) {
+        if (!idGetter) {
+            idGetter = (item: TItem) => {
+                if (typeof item === "string" || Number.isFinite(item)) {
+                    return item as unknown as TId;
+                }
+                throw new Error("Item is not a string or number and no idGetter is passed");
+            }
+        }
+        this.getId = idGetter;
+    }
+
+    // Adds node and returns the new node. Returns undefined if node with same ID already exists.
+    addNode(item: TItem): GNode<TItem, TId> | undefined {
+        const id = this.getId(item);
         if (this.nodes.has(id))
-            return this.nodes.get(id)!;
-        const node = new GNode(id);
+            return;
+        const node = new GNode(item, this.getId);
         this.nodes.set(id, node);
         return node;
     }
 
-    addEdge(from: T, to: T) {
+    addEdge(from: TId, to: TId) {
         const f = this.nodes.get(from);
         if (!f)
             throw Error(`Could not find 'from' node ${from}`);
@@ -21,7 +36,7 @@ export class Graph<T extends string | number> {
         t.addParent(f);
     }
 
-    removeEdge(from: T, to: T) {
+    removeEdge(from: TId, to: TId) {
         const f = this.nodes.get(from);
         if (!f)
             throw Error(`Could not find 'from' node ${from}`);
@@ -34,39 +49,41 @@ export class Graph<T extends string | number> {
     }
 }
 
-export class GNode<T extends string | number> {
-    id: T;
-    parents: GNode<T>[] = [];
-    children: GNode<T>[] = [];
+export class GNode<TItem, TId extends string | number = string> {
+    id: TId;
+    item: TItem
+    parents: GNode<TItem, TId>[] = [];
+    children: GNode<TItem, TId>[] = [];
 
-    constructor(id: T) {
-        this.id = id;
+    constructor(item: TItem, idGetter: (item: TItem) => TId) {
+        this.id = idGetter(item);
+        this.item = item;
     }
 
-    hasChild(id: T): boolean {
+    hasChild(id: TId): boolean {
         return this.children.some(c => c.id === id);
     }
 
-    hasParent(id: T): boolean {
+    hasParent(id: TId): boolean {
         return this.parents.some(c => c.id === id);
     }
 
-    addChild(child: GNode<T>) {
+    addChild(child: GNode<TItem, TId>) {
         if (!this.hasChild(child.id))
             this.children.push(child);
     }
 
-    addParent(parent: GNode<T>) {
+    addParent(parent: GNode<TItem, TId>) {
         if (!this.hasParent(parent.id))
             this.parents.push(parent);
     }
 
-    removeChild(child: GNode<T>) {
+    removeChild(child: GNode<TItem, TId>) {
         if (this.hasChild(child.id))
             this.children.splice(this.children.indexOf(child), 1);
     }
 
-    removeParent(parent: GNode<T>) {
+    removeParent(parent: GNode<TItem, TId>) {
         if (this.hasParent(parent.id))
             this.parents.splice(this.parents.indexOf(parent), 1);
     }
