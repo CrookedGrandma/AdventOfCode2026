@@ -37,6 +37,10 @@ export function distinct<T>(arr: T[]): T[] {
     return arr.filter((el, i) => arr.indexOf(el) === i);
 }
 
+export function intersection<T>(arr1: T[], arr2: T[]) {
+    return arr1.filter(e => arr2.includes(e));
+}
+
 export function indicesOf(needle: string, haystack: string) {
     const indices = [];
     for (let i = 0; i < haystack.length; i++)
@@ -224,6 +228,12 @@ export function stepsInDirection(pos: Position, dir: Direction, steps: number = 
 
 export function getDiffs(numbers: number[]): number[] {
     return numbers.slice(0, -1).map((n, i) => numbers[i + 1] - n);
+}
+
+export function remove<T>(array: T[], el: T) {
+    const i = array.indexOf(el);
+    if (i !== -1)
+        removeAt(array, i);
 }
 
 export function removeAt<T>(array: T[], i: number): T {
