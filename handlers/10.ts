@@ -84,10 +84,14 @@ export class H10 extends Handler {
             const instructions = getShortestStatePathAStar<Position[]>(
                 robotStarts,
                 shelters,
-                robots => [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) =>
-                    robots.map(({x, y}) => region.getItem(x + dx, y + dy)!.isWalkable
-                        ? { x: x + dx, y: y + dy }
-                        : { x, y })),
+                robots => [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => {
+                    const newPos = robots.map(({x, y}) => region.getItem(x + dx, y + dy)!.isWalkable
+                        ? {x: x + dx, y: y + dy}
+                        : {x, y});
+                    if (robots.every((pos, i) => positionsEqual(pos, newPos[i])))
+                        return undefined;
+                    return newPos;
+                }).filter(pos => !!pos),
                 robots => sum(robots.map((pos, i) => manhattanDistance(pos, shelters[i]))),
                 () => robotStarts.length,
                 (a, b) => a.every((pos, i) => positionsEqual(pos, b[i])),
