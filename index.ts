@@ -3,7 +3,8 @@ import {Handler} from "./handler.ts";
 
 const USE_EXAMPLE = false;
 
-const handlerNames = fs.readdirSync("handlers/").sort((a, b) => +a - +b);
+const handlerNames = fs.readdirSync("handlers/")
+    .sort((a, b) => +a.replace(".ts", "") - +b.replace(".ts", ""));
 if (handlerNames.length === 0)
     throw new Error("No handlers found");
 const latestHandlerName = handlerNames.at(-1)!;
