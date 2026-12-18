@@ -30,11 +30,11 @@ export class H11 extends Handler {
 
     runB(input: string[]): Output | undefined {
         const result = this.runReverse(2026);
-        console.log("Found", result.size, "answers");
+        console.log("Found", result.length, "answers");
         // for (const r of result) {
         //     console.log(r, "produces", this.runAlgorithm(r));
         // }
-        return result.size;
+        return result.length;
     }
 
     private getCondition(plusMatch: RegExpExecArray): Condition | undefined {
@@ -53,14 +53,18 @@ export class H11 extends Handler {
         return acc;
     }
 
-    private runReverse(start: number): Set<number> {
-        let accs = new Set([start]);
+    private runReverse(start: number): Int32Array {
+        let accs = new Int32Array([start]);
         for (let i = this.instructions.length - 1; i >= 0; i--) {
-            console.log("Instruction", i + 1, "of", this.instructions.length, "-- options:", accs.size);
+            console.log("Instruction", i + 1, "of", this.instructions.length, "-- options:", accs.length);
             const instr = this.instructions[i];
-            const result: Set<number> = new Set();
-            accs.forEach(acc => instr.addReverse(acc, result));
-            accs = result;//.filter(a => this.runAlgorithm(a, this.instructions.slice(i)) === start);
+            const result = new Int32Array(accs.length * 2);
+            accs.forEach((acc, j) => instr.addReverse(acc, result, j));
+            const zeroWorks = this.runAlgorithm(0, this.instructions.slice(i)) === 2026;
+            if (zeroWorks)
+                accs = result.filter((a, i) => a !== 0 || result.indexOf(0) === i);
+            else
+                accs = result.filter(a => a !== 0);
 
             // check
             // console.log("Current accs:", accs.toSorted());
@@ -111,14 +115,14 @@ class Instruction {
             : this.constant - acc;
     }
 
-    addReverse(acc: number, appendTo: Set<number>) {
+    addReverse(acc: number, appendTo: Int32Array, i: number) {
         const reversed = this.isPlus
             ? acc - this.constant
             : this.constant - acc;
 
         if (this.process(acc) == acc)
-            appendTo.add(acc);
+            appendTo[2*i] = acc;
         if (this.process(reversed) == acc)
-            appendTo.add(reversed);
+            appendTo[2*i+1] = (reversed);
     }
 }

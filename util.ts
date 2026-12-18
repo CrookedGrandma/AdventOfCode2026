@@ -33,7 +33,8 @@ export function product(arr: number[]) {
     return arr.reduce((total, next) => total * next, 1);
 }
 
-export function distinct<T>(arr: T[]): T[] {
+type SupportsDistinct<T, TArray> = {filter: (fn: (el: T, i: number) => boolean) => TArray, indexOf: (el: T) => number};
+export function distinct<T, TArray extends SupportsDistinct<T, TArray>>(arr: TArray): TArray {
     return arr.filter((el, i) => arr.indexOf(el) === i);
 }
 
