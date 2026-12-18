@@ -158,15 +158,32 @@ export function manhattanDistance(a: Position, b: Position) {
     return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 }
 
-export function getShortestPathAStar(from: Position, to: Position, neighbours: (from: Position) => Position[], heur: (from: Position) => number, costOfStep: (a: Position, b: Position, goal: Position) => number): Position[] {
-    const openSet: AStarNode<Position>[] = [{ item: from, gScore: 0, fScore: heur(from) }];
-    const explored: AStarNode<Position>[] = [openSet[0]];
+export function getShortestPathAStar(
+    from: Position,
+    to: Position,
+    neighbours: (from: Position) => Position[],
+    heur: (from: Position) => number,
+    costOfStep: (a: Position, b: Position, goal: Position) => number
+): Position[] {
+    return getShortestStatePathAStar<Position>(from, to, neighbours, heur, costOfStep, positionsEqual);
+}
+
+export function getShortestStatePathAStar<TState>(
+    from: TState,
+    to: TState,
+    neighbours: (from: TState) => TState[],
+    heur: (from: TState) => number,
+    costOfStep: (a: TState, b: TState, goal: TState) => number,
+    equal: (a: TState, b: TState) => boolean,
+): TState[] {
+    const openSet: AStarNode<TState>[] = [{ item: from, gScore: 0, fScore: heur(from) }];
+    const explored: AStarNode<TState>[] = [openSet[0]];
 
     while (openSet.length > 0) {
         const current = minBy(openSet, p => p.fScore);
-        if (positionsEqual(current.item, to)) {
-            const path: Position[] = [];
-            const endNode = explored.find(p => positionsEqual(p.item, to));
+        if (equal(current.item, to)) {
+            const path: TState[] = [];
+            const endNode = explored.find(p => equal(p.item, to));
             if (!endNode)
                 throw new Error("something's up");
             let node = endNode;
@@ -177,13 +194,13 @@ export function getShortestPathAStar(from: Position, to: Position, neighbours: (
             return path;
         }
 
-        const currentIndex = openSet.findIndex(p => positionsEqual(p.item, current.item));
+        const currentIndex = openSet.findIndex(p => equal(p.item, current.item));
         openSet.splice(currentIndex, 1);
         for (const neighbour of neighbours(current.item)) {
             const newG = current.gScore + costOfStep(current.item, neighbour, to);
             if (!Number.isFinite(newG))
                 continue;
-            let exploredNeighbour = explored.find(p => positionsEqual(p.item, neighbour));
+            let exploredNeighbour = explored.find(p => equal(p.item, neighbour));
             if (!exploredNeighbour) {
                 exploredNeighbour = { item: neighbour, gScore: Infinity, fScore: Infinity };
                 explored.push(exploredNeighbour);
@@ -192,7 +209,7 @@ export function getShortestPathAStar(from: Position, to: Position, neighbours: (
                 exploredNeighbour.cameFrom = current;
                 exploredNeighbour.gScore = newG;
                 exploredNeighbour.fScore = newG + heur(neighbour);
-                if (!openSet.some(p => positionsEqual(p.item, neighbour)))
+                if (!openSet.some(p => equal(p.item, neighbour)))
                     openSet.push(exploredNeighbour);
             }
         }

@@ -1,4 +1,4 @@
-import {eightAround} from "../util.ts";
+import {eightAround, fourAround} from "../util.ts";
 
 type PrintMapping<T> = (item: T, x: number, y: number) => string;
 
@@ -86,6 +86,11 @@ export class Grid<T> {
     contains(x: number, y: number): boolean {
         return x >= 0 && x < this.colCount
             && y >= 0 && y < this.rowCount;
+    }
+
+    fourAroundContained(x: number, y: number): [x: number, y: number][] {
+        const around = fourAround(x, y);
+        return around.filter(([x, y]) => this.contains(x, y));
     }
 
     eightAroundContained(x: number, y: number): [x: number, y: number][] {
