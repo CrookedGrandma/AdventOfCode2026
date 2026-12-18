@@ -23,7 +23,12 @@ export class H8 extends Handler {
     }
 
     runB(input: string[]): Output | undefined {
-        return undefined;
+        this.pwStart += 100000000000000;
+        let result = "";
+        for (let i = this.pwStart - 1; i < this.pwStringSize - 1; i++) {
+            result += this.getCharAt(i);
+        }
+        return result;
     }
 
     private constructPwString(): string {
@@ -36,10 +41,23 @@ export class H8 extends Handler {
         return pwString;
     }
 
-    private constructBigPwString(): string {
-        // 14142136 loops needed
-        // loops needed = seed.length + sum_{n=1}^{x}(n) = seed.length + 1/2*x*(x+1)
-        return "";
+    private getCharAt(i: number): string {
+        while (i >= this.seed.length) {
+            const [iChunk, offset] = this.getChunkAndOffsetFor(i);
+            i = (2 * iChunk - 2) - offset;
+        }
+        return this.seed[i];
+    }
+
+    private getChunkAndOffsetFor(i: number): [iChunk: number, offset: number] {
+        const base = i - this.seed.length;
+        const iChunk = Math.floor((1 + Math.sqrt(1 + 8 * base)) / 2);
+        while (iChunk * (iChunk - 1) / 2 > base)
+            i--;
+        while ((iChunk + 1) * iChunk / 2 <= base)
+            i++;
+        const offset = base - iChunk * (iChunk - 1) / 2;
+        return [iChunk, offset];
     }
 
 }
